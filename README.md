@@ -1,33 +1,46 @@
-# BFMC - Brain Project
+# EESTECars — BFMC 2027
 
-The project contains all the provided code for the RPi, more precisely:
-- Firmware for communicating with the Nucleo and control the robot movements (Speed with constant current consumption, speed with constant speed, braking, moving and steering);
-- Firmware for gathering data from the sensors (IMU and Camera);
-- API's for communicating with the environmental servers at Bosch location;
-- Simulated servers for the API's.
+Team **EESTECars** repository for the [Bosch Future Mobility Challenge](https://boschfuturemobility.com/).
+We build autonomous driving algorithms on the 1/10 scale vehicle provided by Bosch.
 
-## LocSys API key
+- Competition documentation: https://documentation.boschfuturemobility.com/
+- Team mentor: prof. Marija Novičić (School of Electrical Engineering, Belgrade)
+- Team: Lana Jovičić Istek (lead), Hana Mijatović, Anđela Janković, Aleksandar Cvetković, Đorđe Rudinac
 
-`setup.cmd` automatically copies `.env.example` to `.env` if `.env` does not
-already exist, preserving any existing configuration. To create it manually:
+## Repository structure
 
-```sh
-cp .env.example .env
+Required by the competition regulation — do not rename these folders:
+
+```
+monitoring/          project plan, architecture notes, decisions
+Project status/      status reports and the report PDFs sent to Bosch
+src/                 our code (Brain components, helpers, scripts)
+docs/                setup notes, checklists, onboarding
+scripts/             deploy and helper scripts
+comms/               outgoing email and forum message drafts
+README.md            this file
+CONTRIBUTING.md      how we work (branches, pull requests, review)
 ```
 
-In `.env`, replace `YOUR_API_KEY` in `TRAFFIC_DEVICE_TOKEN=...` with your LocSys API key.
+## What is provided vs what we write
 
-## Develop on PC with Docker
+| Provided by Bosch | Written by us |
+|---|---|
+| Assembled 1/10 car, camera, IMU, power board | Perception: lane, signs, pedestrians, obstacles |
+| Brain project (Python, Raspberry Pi) | Planning: state machine, parking, junctions |
+| Embedded platform firmware (Nucleo, C++) | Control: PID, pure pursuit |
+| Gazebo simulator, V2X services | Integration, testing, reports, videos |
 
-Use Docker to start the Brain and dashboard in development mode on your PC:
+Everything in `src/` extends the Brain project. Read `docs/onboarding.md` first.
 
-```sh
-docker compose up --build
-```
+## Quick start
 
-Open the dashboard at [http://localhost:4200](http://localhost:4200). Press `Ctrl+C` to stop, or run `docker compose down`.
+1. Read the [demo guide](https://documentation.boschfuturemobility.com/data/demo.html) and follow `docs/first-boot.md`.
+2. Connect to the car Wi-Fi `BFMCDemoCar`, open `http://192.168.50.1:4200`, set battery status to 15 (sensors) or 30 (motor).
+3. Deploy code with `scripts/deploy.sh` (see the file header for the required environment variables).
 
-The Brain container automatically starts with `--dev`, as set in the Dockerfile. To disable dev mode, remove `--dev` from the Dockerfile's `CMD` and rebuild with `docker compose up --build`.
+## Status
 
-## The documentation is available in more details here:
-[Documentation](https://bosch-future-mobility-challenge-documentation.readthedocs-hosted.com/)
+Phase 1 — report 1 due **21 December 2026, 22:59 CET**. Goal: the car is driven by our starter code, camera frame reaches the Brain, and the 5 minute video is submitted.
+
+See `Project status/` for the latest status.

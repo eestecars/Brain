@@ -1,0 +1,7 @@
+# Normalise line endings so shell scripts work on the Raspberry Pi (Linux)
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

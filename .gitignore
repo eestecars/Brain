@@ -1,13 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
 .venv/
-.env
-.env.*
-!.env.example
-docs/build/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Logs and data
+logs/
+*.log
+*.bag
+recordings/
+datasets/
+*.mp4
+*.avi
+*.mkv
+
+# Models (keep small configs, not weights)
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.h5
+
+# OS and editors
+.DS_Store
+Thumbs.db
 .vscode/
-__pycache__
-**/*.pyc
-/src/dashboard/frontend/node_modules
-/src/dashboard/frontend/.angular/
-/runtime/config.yaml
-/runtime/update_keys/
-/runtime/temp/
+.idea/
+*.swp
+
+# Local secrets
+.env
+*.local
+wifi.txt
