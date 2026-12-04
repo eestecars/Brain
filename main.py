@@ -43,9 +43,12 @@ import os
 import psutil
 import argparse
 
-# Pin to CPU cores 0–3
-available_cores = list(range(psutil.cpu_count()))
-psutil.Process(os.getpid()).cpu_affinity(available_cores)
+# Pin to CPU cores 0–3 (best effort: affinity is not permitted on every platform or account)
+try:
+    available_cores = list(range(psutil.cpu_count()))
+    psutil.Process(os.getpid()).cpu_affinity(available_cores)
+except (AttributeError, NotImplementedError, PermissionError, psutil.AccessDenied):
+    pass
 
 sys.path.append(".")
 from multiprocessing import Queue, Event
