@@ -44,3 +44,11 @@ Everything in `src/` extends the Brain project. Read `docs/onboarding.md` first.
 Phase 1 — report 1 due **21 December 2026, 22:59 CET**. Goal: the car is driven by our starter code, camera frame reaches the Brain, and the 5 minute video is submitted.
 
 See `Project status/` for the latest status.
+
+## About the provided Brain project
+
+`Brain` is the Bosch-provided Python project that runs on the Raspberry Pi. It provides a
+service architecture with four prioritised message queues, a camera driver, a serial link to the
+Nucleo board, a state machine, and the V2X API. Our work extends it in `src/`.
+
+Documentation: https://documentation.boschfuturemobility.com/data/brain.html
