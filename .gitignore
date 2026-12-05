@@ -35,3 +35,8 @@ Thumbs.db
 .env
 *.local
 wifi.txt
+
+# Dashboard build artefacts
+node_modules/
+.angular/
+*.tsbuildinfo
