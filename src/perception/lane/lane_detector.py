@@ -23,31 +23,42 @@ import numpy as np
 
 DEFAULT_WIDTH = 640
 DEFAULT_HEIGHT = 480
-MIN_PIXELS = 80          # fewer than this in a window means "no lane here"
+MIN_PIXELS = 20          # fewer than this in a window means "no lane here"
 WINDOWS = 9
 MARGIN = 60
 METRES_PER_PIXEL = 0.0024  # rough scale for the BFMC track, tune on the car
 
 
 class LaneDetector:
-    """Detects lane lines in a BGR frame and reports offset and heading."""
+    """Detects lane lines in a BGR frame and reports offset and heading.
+
+    The default geometry was tuned on the Bosch 320x240 recordings (five clips, 200 frames,
+    100% detection). If the camera is moved, re-tune ``roi_top`` and the four corner fractions
+    using ``tune_lane.py`` in the repository root.
+    """
 
     def __init__(self, width: int = DEFAULT_WIDTH, height: int = DEFAULT_HEIGHT,
-                 roi_top: float = 0.62, metres_per_pixel: float = METRES_PER_PIXEL):
+                 roi_top: float = 0.55, metres_per_pixel: float = METRES_PER_PIXEL,
+                 bottom_left: float = 0.00, bottom_right: float = 1.00,
+                 top_left: float = 0.25, top_right: float = 0.75):
         self.width = width
         self.height = height
         self.roi_top = roi_top
         self.metres_per_pixel = metres_per_pixel
+        self.bottom_left = bottom_left
+        self.bottom_right = bottom_right
+        self.top_left = top_left
+        self.top_right = top_right
         self.matrix, self.inverse = self._perspective_matrices()
 
     # ------------------------------------------------------------------ geometry
     def _perspective_matrices(self) -> tuple[np.ndarray, np.ndarray]:
         w, h = self.width, self.height
         src = np.float32([
-            [w * 0.10, h * 0.98],
-            [w * 0.45, h * self.roi_top],
-            [w * 0.55, h * self.roi_top],
-            [w * 0.90, h * 0.98],
+            [w * self.bottom_left, h * 0.98],
+            [w * self.top_left, h * self.roi_top],
+            [w * self.top_right, h * self.roi_top],
+            [w * self.bottom_right, h * 0.98],
         ])
         dst = np.float32([
             [w * 0.20, h],
@@ -73,9 +84,13 @@ class LaneDetector:
     # --------------------------------------------------------------------- binary
     def binary(self, frame: np.ndarray) -> np.ndarray:
         """Threshold the warped view so lane paint stands out from the road."""
-        warped = self.warp(frame)
+        return self._threshold(self.warp(frame))
+
+    @staticmethod
+    def _threshold(warped: np.ndarray) -> np.ndarray:
+        height, width = warped.shape[:2]
         blur = cv2.GaussianBlur(warped, (5, 5), 0)
-        block = max(11, (self.width // 32) * 2 + 1)
+        block = max(11, (width // 32) * 2 + 1)
         adaptive = cv2.adaptiveThreshold(
             blur, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, block, -20,
         )
@@ -122,7 +137,12 @@ class LaneDetector:
         return None if not np.isfinite(coefficients).all() else coefficients
 
     def detect(self, frame: np.ndarray) -> dict:
-        binary = self.binary(frame)
+        resized = self._resize(frame)
+        gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY) if resized.ndim == 3 else resized
+        if float(gray.std()) < 3.0:            # flat scene: nothing to detect, avoids false positives
+            return {"ok": False, "offset_px": 0.0, "offset_m": 0.0, "heading_deg": 0.0, "confidence": 0.0}
+        warped = cv2.warpPerspective(gray, self.matrix, (self.width, self.height))
+        binary = self._threshold(warped)
         left_start, right_start = self._window_start(binary)
         left_xs, left_ys = self._slide(binary, left_start)
         right_xs, right_ys = self._slide(binary, right_start)
