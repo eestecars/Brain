@@ -34,7 +34,7 @@ To be filled in as components are added:
 
 | Component | Package owner | Input | Output | Status |
 |---|---|---|---|---|
-| lane detection | Đorđe | camera frame | lateral offset, heading | not started |
+| lane detection | Đorđe | camera frame | lateral offset, heading | prototype in `src/perception/lane/`, 100% on synthetic frames, needs the Bosch recordings |
 | sign detection | Hana | camera frame | sign class | not started |
 | planning / state machine | Aleksandar | lane + signs | target speed, behaviour | not started |
 | control | Anđela + Đorđe | lane offset | steering, speed command | not started |

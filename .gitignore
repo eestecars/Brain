@@ -40,3 +40,7 @@ wifi.txt
 node_modules/
 .angular/
 *.tsbuildinfo
+
+# Lane detection output (annotated frames, debug dumps)
+out/
+pytest-cache-files-*/
