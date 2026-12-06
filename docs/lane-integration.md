@@ -42,15 +42,33 @@ if latest is not None:
 `readLatest()` returns `None` while the writer has not published yet, so the `None` check matters
 at startup.
 
-## Where to run it
+## How it is wired in this repository
 
-Two valid choices:
+Instead of editing `threadCamera.py`, lane keeping runs as its own process, which keeps the
+capture loop untouched:
 
-1. **A thread inside the camera process** (`threadCamera.py`). This is what the comment next to
-   `LaneKeeping` in `allMessages.py` suggests (`Owner = "threadCamera"`) and it avoids copying
-   frames between processes. Start with this.
-2. **A separate process** modelled on `scripts/newComponent.py`. Choose it if detection turns out
-   to slow the camera down; you lose the zero-copy advantage but isolate the load.
+| File | Role |
+|---|---|
+| `lane_process.py` | `processLaneKeeping(WorkerProcess)`: subscribes to `serialCamera`, owns one thread |
+| `lane_thread.py` | `threadLaneKeeping(ThreadWithStop)`: notification -> shared frame -> detector -> publish |
+| `lane_component.py` | rate limit, confidence gate, smoothing, hold |
+
+It is registered in `main.py` behind a flag, so the default behaviour is unchanged:
+
+```bash
+python main.py --dev --lane
+```
+
+What to look for in the log, every 100 frames:
+
+```
+[ Lane Keeping ] : INFO - lane: 500 frames, 120 published, last offset -3
+```
+
+In `--dev` the simulated camera returns black frames with the word OFFLINE, so the count of
+published messages stays at 0 — that is expected. The number that matters here is the frame count:
+it proves the notification path, the shared memory read and the detector all run without blocking
+the camera.
 
 ## What is *not* done yet
 
@@ -59,3 +77,4 @@ Two valid choices:
 - No temporal check for a *broken* lane (crossings, junctions); the component only holds the last
   value for `hold_frames` frames.
 - No steering yet. The offset is published on the bus; the PID that consumes it is the next step.
+- The process does not yet listen for state changes, so it runs in every driving mode.
