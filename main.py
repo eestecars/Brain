@@ -71,8 +71,7 @@ from src.statemachine.systemMode import SystemMode
 from src.utils.logConfig import get_logger
 
 # ------ New component imports starts here ------#
-
-
+from src.perception.lane.lane_process import processLaneKeeping
 # ------ New component imports ends here ------#
 
 # ===================================== SHUTDOWN PROCESS ====================================
@@ -124,6 +123,11 @@ if __name__ == "__main__":
         "--dev",
         action="store_true",
         help="Enable development mode with mocked NUCLEO serial and offline camera frames.",
+    )
+    parser.add_argument(
+        "--lane",
+        action="store_true",
+        help="Enable lane keeping: detect the lane and publish LaneKeeping offsets.",
     )
     args = parser.parse_args()
     traffic_api_key = os.getenv("TRAFFIC_DEVICE_TOKEN")
@@ -179,6 +183,11 @@ if __name__ == "__main__":
     allEvents.extend([camera_ready, traffic_com_ready, serial_handler_ready, dashboard_ready])
 
     # ------ New component initialize starts here ------#
+    if args.lane:
+        lane_ready = Event()
+        processLane = processLaneKeeping(queueList, lane_ready, debugging=False)
+        allProcesses.append(processLane)
+        allEvents.append(lane_ready)
 
     # ------ New component initialize ends here ------#
 
